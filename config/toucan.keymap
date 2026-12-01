@@ -71,19 +71,39 @@
 
 /* 1 = 最外列（col0 / col11）が未実装 … 既定。英字は内側5列に寄る
  * 0 = 最内列（col5 / col6）が未実装 … 英字が1列外へずれる            */
-#define TOUCAN36_OUTER_DROPPED 1
+#define TOUCAN36_OUTER_DROPPED 0
 
 #if TOUCAN36_OUTER_DROPPED
 #  define L_PAD_OUT  &none      /* 左端（物理キー無し） */
 #  define L_PAD_IN            /* 左の内側は詰めない     */
 #  define R_PAD_IN
 #  define R_PAD_OUT  &none      /* 右端（物理キー無し） */
+/* 英字は 左=col1..5 / 右=col6..10 に乗る */
+#  define POS_Q   1
+#  define POS_P  10
+#  define POS_B  29
+#  define POS_N  30
+#  define POS_J  19
+#  define POS_K  20
 #else
 #  define L_PAD_OUT
 #  define L_PAD_IN   &none
 #  define R_PAD_IN   &none
 #  define R_PAD_OUT
+/* 英字は 左=col0..4 / 右=col7..11 に乗る */
+#  define POS_Q   0
+#  define POS_P  11
+#  define POS_B  28
+#  define POS_N  31
+#  define POS_J  20
+#  define POS_K  21
 #endif
+
+/* 親指は列の実装に関係なく固定（左 36/37/38・右 39/40/41） */
+#define POS_SPC   37
+#define POS_SYM   38
+#define POS_BSPC  39
+#define POS_ENT   40
 
 /* --- One-Shot Modifier（Callum式・艦隊共通） --- */
 &sk {
@@ -174,9 +194,12 @@
     };
 
     /* --- Combos ---
-     * position は本ファイル冒頭の図を参照（36キー版・最外列が無い前提）。
-     *   Q=1  B=29  J=19  K=20  P=10  N=30
-     *   SPC=37  SYM=38  BSPC=39  ENT=40
+     * ★ position は `TOUCAN36_OUTER_DROPPED` で1列ずれるので、
+     *   **数値を直接書かず上の POS_* マクロを使う**。
+     *   ここを literal で書くと、列の前提を切り替えたときコンボだけ
+     *   古い位置を指したまま残り、「焼けたのにブートローダーに入れない」
+     *   という形で後から効いてくる。
+     *   親指（SPC/SYM/BSPC/ENT）は列に依存しないので固定値。
      */
     combos {
         compatible = "zmk,combos";
@@ -185,7 +208,7 @@
         combo_lng1 {
             timeout-ms = <50>;
             require-prior-idle-ms = <150>;
-            key-positions = <37 39>;
+            key-positions = <POS_SPC POS_BSPC>;
             bindings = <&kp LANGUAGE_1>;
             layers = <BASE>;
         };
@@ -194,7 +217,7 @@
         combo_lng2 {
             timeout-ms = <50>;
             require-prior-idle-ms = <150>;
-            key-positions = <39 40>;
+            key-positions = <POS_BSPC POS_ENT>;
             bindings = <&kp LANGUAGE_2>;
             layers = <BASE>;
         };
@@ -203,7 +226,7 @@
         combo_caps_word {
             timeout-ms = <80>;
             require-prior-idle-ms = <150>;
-            key-positions = <19 20>;
+            key-positions = <POS_J POS_K>;
             bindings = <&caps_word>;
             layers = <BASE>;
         };
@@ -219,25 +242,25 @@
         combo_boot_left {
             timeout-ms = <100>;
             require-prior-idle-ms = <250>;
-            key-positions = <1 29 38>;
+            key-positions = <POS_Q POS_B POS_SYM>;
             bindings = <&bootloader>;
         };
         combo_boot_right {
             timeout-ms = <100>;
             require-prior-idle-ms = <250>;
-            key-positions = <10 30 39>;
+            key-positions = <POS_P POS_N POS_BSPC>;
             bindings = <&bootloader>;
         };
         combo_reset_left {
             timeout-ms = <100>;
             require-prior-idle-ms = <250>;
-            key-positions = <1 29 37>;
+            key-positions = <POS_Q POS_B POS_SPC>;
             bindings = <&sys_reset>;
         };
         combo_reset_right {
             timeout-ms = <100>;
             require-prior-idle-ms = <250>;
-            key-positions = <10 30 40>;
+            key-positions = <POS_P POS_N POS_ENT>;
             bindings = <&sys_reset>;
         };
     };
