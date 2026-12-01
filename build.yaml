@@ -32,4 +32,4 @@ include:
   # 設定消去用。ペアリングが壊れたときに両側へ焼いてから本体を焼き直す。
   - board: seeeduino_xiao_ble
     shield: settings_reset
-    artifact-name: toucan2_settings_reset_altcol_altcol
+    artifact-name: toucan2_settings_reset_altcol
