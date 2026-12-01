@@ -71,7 +71,7 @@
 
 /* 1 = 最外列（col0 / col11）が未実装 … 既定。英字は内側5列に寄る
  * 0 = 最内列（col5 / col6）が未実装 … 英字が1列外へずれる            */
-#define TOUCAN36_OUTER_DROPPED 0
+#define TOUCAN36_OUTER_DROPPED 1
 
 #if TOUCAN36_OUTER_DROPPED
 #  define L_PAD_OUT  &none      /* 左端（物理キー無し） */
